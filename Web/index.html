@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HallowVoice — Script studio</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data: blob:; base-uri 'none'; form-action 'none'"><style>/* STYLE */</style></head><body>
+<header><div class="logo"><svg viewBox="0 0 34 32" aria-hidden="true"><path d="M2 13v6m5-11v16m5-21v26m5-19v12m5-16v20m5-15v10m5-7v4"/></svg>HallowVoice</div><nav aria-label="Voice tools"><button id="type" aria-pressed="true">Type &amp; listen</button><button id="compare" aria-pressed="false">Compare</button><button id="practice" aria-pressed="false">Practice</button></nav></header>
+<main id="typing" hidden>
+<h1>Script studio</h1>
+<p class="intro">Write in Indonesian, English, or both. HallowVoice combines your script into one WAV.</p>
+<section class="panel editor">
+<div class="row top"><label for="words">Script</label><div class="group"><button class="soft" id="example">Try dialogue</button><button class="soft" id="clear">Clear</button></div></div>
+<textarea id="words" rows="5" lang="mul" autocomplete="off" spellcheck="false" placeholder="Tulis naskah di sini…" autocorrect="off">Pagi ini aku mau cerita sedikit. I hope you enjoy it!</textarea>
+<div class="row examples"><div class="group"><button id="insert" class="soft">+ Speaker</button><button id="insertPause" class="soft">+ Pause</button></div><span id="count"></span></div>
+<div class="bar" id="voicebar">
+<div class="group choices"><label>Voice<select id="speaker"></select></label>
+<button class="soft" id="addVoice">+ Add voice</button>
+<label>Language<select id="language"><option value="auto">Auto</option><option value="en">English</option><option value="id">Indonesian</option></select></label>
+<label>Speed<select id="pace"><option value=".8">0.8×</option><option value=".9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option></select></label></div>
+<div class="group"><button class="soft" id="pauseJob" hidden>Pause after part</button><button id="say" class="playbtn" disabled>Generate &amp; play</button></div>
+</div>
+</section>
+<progress id="meter" hidden aria-label="Completed parts" value="0" max="1"></progress>
+<p role="status" id="speechState"></p>
+<div id="result" hidden><div class="row"><strong id="takeTitle">AI take</strong><a id="download" role="button">Save WAV…</a></div><audio id="audio" controls preload="auto"></audio><details><summary>Script for this take</summary><p id="lastText" lang="mul"></p></details></div>
+<section class="aside"><h2>Shortcuts</h2><div>
+<p>For one voice, choose a speaker and paste your script. Press <kbd>⌘</kbd> + <kbd>Enter</kbd> to generate. HallowVoice keeps the same speed when you pause and resume generation.</p>
+<p><b>Auto</b> detects each sentence. Use <b>[en]</b> or <b>[id]</b> for a language switch within a line. The next line follows the language selector again.</p>
+<p>Leave a blank line for a longer break or insert <b>[pause 0.5]</b> for half a second. Explicit pauses stay fixed at any speed.</p>
+<p>For dialogue, put a speaker name in brackets at the start of a line. Use <b>+ Speaker</b> to insert the selected voice.</p>
+<p><button class="sampleLink" id="bilingual">Try a bilingual script</button> &nbsp; <button class="sampleLink" id="interview">Use interview sentence</button></p>
+<p>Save the finished WAV before quitting. Scripts and custom voices stay in memory for this session.</p></div></section>
+<dialog id="voiceDialog" aria-labelledby="addTitle">
+<form id="voiceForm">
+<h2 id="addTitle">Add a character</h2>
+<p>Choose a clear recording you have permission to use. Use one speaker, 3–15 seconds of English or Indonesian speech, and no background music.</p>
+<label>Character name<input id="charName" required maxlength="32" placeholder="Rani"></label>
+<label>Voice sample<input id="sample" type="file" accept="audio/*" required></label>
+<label>Exact words in the sample<textarea id="transcript" lang="id" required maxlength="500" rows="3"></textarea></label>
+<p>Custom voices last until you quit. Audio is processed locally on this Mac.</p>
+<p id="charError" role="alert"></p>
+<div class="group"><button class="soft" id="closeDialog" type="button">Cancel</button><button class="playbtn" id="saveVoice">Add voice</button></div>
+</form></dialog>
+</main>
+<main id="listen" hidden>
+<h1 id="title">Voice comparison</h1><p id="intro" class="intro">Compare a recording with its AI reading.</p>
+<blockquote lang="id">“<span id="first"></span> <span id="last"></span>”</blockquote>
+<div class="panel">
+<div class="bar"><div class="group"><button class="playbtn" id="play"></button><button class="soft" id="both"><svg viewBox="0 0 24 24"><path d="m3 5 8 7-8 7zM13 5l8 7-8 7z"/></svg>Play both</button><button class="soft" id="repeat" aria-label="Loop playback" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 11V8q0-3 3-3h13m-3-3 3 3-3 3M20 13v3q0 3-3 3H4m3 3-3-3 3-3"/></svg><span>Loop</span></button></div>
+<div class="group"><time id="clock">0.00 / 4.00 s</time><select aria-label="Playback speed" id="speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></div></div>
+<div id="tracks"></div><div class="ruler" id="ruler"></div>
+<div class="row legend"><span class="hints" id="hints"><kbd>A</kbd> <kbd>B</kbd> Switch voice &nbsp; <kbd>Space</kbd> Play or pause</span>
+<label id="upload" hidden>Add a recording for comparison<input type="file" hidden id="newFile" accept="audio/*"></label><button class="soft" id="remove" hidden>Remove recording</button></div>
+</div>
+<div class="sr" id="status" role="status"></div><p role="alert" id="notice"></p>
+<section class="aside"><h2 id="sub">What to listen for</h2><p id="note"></p></section>
+</main><footer><span>Local playback · Files stay on this device</span><span>AI speech is an approximation of the original voice.</span></footer>
+<script>
+/* SCRIPT */
+</script></body></html>
